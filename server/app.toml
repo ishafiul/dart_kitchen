@@ -1,0 +1,13 @@
+# Dart on Demand settings (https://github.com/ishafiul/dart_on_demand).
+
+# The Flutter web app, built into public/ by tool/deploy.sh. The node serves
+# these files itself, without waking the server.
+assets = "public"
+
+# Pages with no file of their own (/r/shakshuka, /new) get index.html, and
+# the Flutter router shows them. API calls (/rpc, /recipes) still reach the app.
+spa = true
+
+# Recipes people add, and every recipe's likes.
+[[kv]]
+binding = "KITCHEN"
