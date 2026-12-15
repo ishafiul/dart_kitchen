@@ -67,6 +67,8 @@ The Flutter app sees the change at once: a renamed field or procedure is a compi
 tool/deploy.sh            # needs dod, logged in to your server
 ```
 
+dod only deploys a build made with the Dart version the server runs (3.14.1). The script takes that SDK from asdf (`asdf plugin add dart && asdf install dart 3.14.1`), or from `DART_SDK` if you set it.
+
 It regenerates the code, builds the web app with `flutter build web` into `server/public`, and runs `dod deploy server`. The first deploy prints the app's address.
 
 ## Tests
