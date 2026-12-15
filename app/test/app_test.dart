@@ -27,9 +27,12 @@ final _card = RecipeCardDto(
 );
 
 /// Answers `POST /rpc` like the server, from [answers] by method name.
+final _calls = <String>[];
+
 http.Client _server(Map<String, Object? Function(Object? input)> answers) =>
     MockClient((request) async {
       final call = jsonDecode(request.body) as Map<String, dynamic>;
+      _calls.add(call['method'] as String);
       final answer = answers[call['method']];
       if (answer == null) {
         return http.Response(
@@ -127,5 +130,30 @@ void main() {
 
     expect(find.text('Nothing on this plate'), findsOneWidget);
     expect(find.text('There is no recipe "x".'), findsOneWidget);
+  });
+
+  testWidgets('a burst of feed events reloads once', (tester) async {
+    addTearDown(tester.view.reset);
+    final kitchen = _Kitchen(_server(_answers));
+    await tester.pumpWidget(KitchenApp(kitchen: kitchen));
+    await tester.pumpAndSettle();
+    _calls.clear();
+
+    for (var n = 0; n < 6; n++) {
+      kitchen.feed.add(
+        ActivityDto(
+          kind: ActivityKind.added,
+          recipeId: 'r$n',
+          title: 'Recipe $n',
+          emoji: '🍳',
+          chef: 'Noor',
+          likes: 0,
+          at: _at.add(Duration(minutes: n)),
+        ),
+      );
+    }
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    expect(_calls, ['recipe.list', 'activity.stats']);
   });
 }
