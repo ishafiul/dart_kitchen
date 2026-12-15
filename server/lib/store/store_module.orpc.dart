@@ -14,28 +14,48 @@ import 'package:dart_kitchen/store/kitchen_store.dart';
 import 'package:dart_kitchen/store/store_module.dart';
 import 'package:dart_orpc/dart_orpc.dart';
 
+/// Replacements for the providers of an app built from
+/// [StoreModule], for tests.
+///
+/// Each field that is set replaces that provider for everything
+/// that depends on it. The app does not build, initialize or
+/// dispose a replacement: whoever passes it owns it.
+final class StoreModuleOverrides {
+  const StoreModuleOverrides({this.kitchenStore, this.activityHub});
+
+  final KitchenStore? kitchenStore;
+  final ActivityHub? activityHub;
+}
+
 class _$StoreModuleContainer {
-  _$StoreModuleContainer({
+  _$StoreModuleContainer(
+    this._scope, {
     required this.kitchenStore,
     required this.activityHub,
   });
+
+  final RpcProviderScope _scope;
 
   final KitchenStore kitchenStore;
 
   final ActivityHub activityHub;
 
-  Future<void> dispose() => disposeRpcProviders([activityHub, kitchenStore]);
+  /// Disposes what the container built, in reverse build order.
+  Future<void> dispose() => _scope.dispose();
 }
 
-_$StoreModuleContainer _$createStoreModuleContainer() {
-  final kitchenStore = KitchenStore();
-  final activityHub = ActivityHub();
-
+Future<_$StoreModuleContainer> _$createStoreModuleContainer({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) => RpcProviderScope.build((scope) async {
+  final kitchenStore =
+      overrides.kitchenStore ?? await scope.own(KitchenStore());
+  final activityHub = overrides.activityHub ?? await scope.own(ActivityHub());
   return _$StoreModuleContainer(
+    scope,
     kitchenStore: kitchenStore,
     activityHub: activityHub,
   );
-}
+});
 
 RpcProcedureRegistry _$createStoreModuleProcedureRegistryFromContainer(
   _$StoreModuleContainer container,
@@ -43,25 +63,46 @@ RpcProcedureRegistry _$createStoreModuleProcedureRegistryFromContainer(
   return RpcProcedureRegistry([]);
 }
 
-RpcProcedureRegistry _$createStoreModuleProcedureRegistry() =>
-    _$createStoreModuleProcedureRegistryFromContainer(
-      _$createStoreModuleContainer(),
-    );
+/// Builds the providers and returns the procedures; nothing disposes
+/// the providers. Use `buildRpcApp`, whose `close` does, to manage them.
+Future<RpcProcedureRegistry> _$createStoreModuleProcedureRegistry({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) async => _$createStoreModuleProcedureRegistryFromContainer(
+  await _$createStoreModuleContainer(overrides: overrides),
+);
 
-RpcProcedureRegistry dartOrpcCreateStoreModuleProcedureRegistry() =>
-    _$createStoreModuleProcedureRegistry();
+Future<RpcProcedureRegistry> dartOrpcCreateStoreModuleProcedureRegistry({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) => _$createStoreModuleProcedureRegistry(overrides: overrides);
 
-({RpcProcedureRegistry procedures, RestRouteRegistry restRoutes})
-_$createStoreModuleRuntime() {
-  final container = _$createStoreModuleContainer();
+Future<
+  ({
+    RpcProcedureRegistry procedures,
+    RestRouteRegistry restRoutes,
+    Future<void> Function() dispose,
+  })
+>
+_$createStoreModuleRuntime({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) async {
+  final container = await _$createStoreModuleContainer(overrides: overrides);
   return (
     procedures: _$createStoreModuleProcedureRegistryFromContainer(container),
     restRoutes: _$createStoreModuleRestRouteRegistryFromContainer(container),
+    dispose: container.dispose,
   );
 }
 
-({RpcProcedureRegistry procedures, RestRouteRegistry restRoutes})
-dartOrpcCreateStoreModuleRuntime() => _$createStoreModuleRuntime();
+Future<
+  ({
+    RpcProcedureRegistry procedures,
+    RestRouteRegistry restRoutes,
+    Future<void> Function() dispose,
+  })
+>
+dartOrpcCreateStoreModuleRuntime({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) => _$createStoreModuleRuntime(overrides: overrides);
 
 RestRouteRegistry _$createStoreModuleRestRouteRegistryFromContainer(
   _$StoreModuleContainer container,
@@ -69,13 +110,17 @@ RestRouteRegistry _$createStoreModuleRestRouteRegistryFromContainer(
   return RestRouteRegistry([]);
 }
 
-RestRouteRegistry _$createStoreModuleRestRouteRegistry() =>
-    _$createStoreModuleRestRouteRegistryFromContainer(
-      _$createStoreModuleContainer(),
-    );
+/// Builds the providers and returns the REST routes; nothing disposes
+/// the providers. Use `buildRpcApp`, whose `close` does, to manage them.
+Future<RestRouteRegistry> _$createStoreModuleRestRouteRegistry({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) async => _$createStoreModuleRestRouteRegistryFromContainer(
+  await _$createStoreModuleContainer(overrides: overrides),
+);
 
-RestRouteRegistry dartOrpcCreateStoreModuleRestRouteRegistry() =>
-    _$createStoreModuleRestRouteRegistry();
+Future<RestRouteRegistry> dartOrpcCreateStoreModuleRestRouteRegistry({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
+}) => _$createStoreModuleRestRouteRegistry(overrides: overrides);
 
 final ProcedureMetadataRegistry _$storeModuleProcedureMetadata =
     ProcedureMetadataRegistry([]);
@@ -105,7 +150,8 @@ JsonObject dartOrpcCreateStoreModuleOpenApiDocument({
   OpenApiDocumentOptions? options,
 }) => _$createStoreModuleOpenApiDocument(options: options);
 
-RpcHttpApp _$buildStoreModuleRpcApp({
+Future<RpcHttpApp> _$buildStoreModuleRpcApp({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
   OpenApiDocumentOptions? openApi,
   RpcHttpDocsOptions? docs,
   RpcHttpStaticOptions? staticAssets,
@@ -121,13 +167,14 @@ RpcHttpApp _$buildStoreModuleRpcApp({
   Duration? requestBodyIdleTimeout,
   RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
   Iterable<RpcHttpMiddleware> middleware = const [],
+  Iterable<RpcHttpRoute> routes = const [],
   RpcObserver? observer,
-}) {
+}) async {
   final effectiveOpenApi = openApi ?? const OpenApiDocumentOptions();
   final effectiveDocs = docs ?? const RpcHttpDocsOptions();
   final effectiveOpenApiTitle = effectiveOpenApi.title ?? 'Store API';
   final effectiveOpenApiPath = effectiveDocs.openApiPath;
-  final container = _$createStoreModuleContainer();
+  final container = await _$createStoreModuleContainer(overrides: overrides);
   final procedures = _$createStoreModuleProcedureRegistryFromContainer(
     container,
   );
@@ -162,6 +209,7 @@ RpcHttpApp _$buildStoreModuleRpcApp({
     requestBodyIdleTimeout: requestBodyIdleTimeout,
     serverOptions: serverOptions,
     middleware: middleware,
+    routes: routes,
     observer: observer,
     upgradeHandlers: [
       if (webSocket != null)
@@ -174,7 +222,8 @@ RpcHttpApp _$buildStoreModuleRpcApp({
   );
 }
 
-RpcHttpApp dartOrpcBuildStoreModuleRpcApp({
+Future<RpcHttpApp> dartOrpcBuildStoreModuleRpcApp({
+  StoreModuleOverrides overrides = const StoreModuleOverrides(),
   OpenApiDocumentOptions? openApi,
   RpcHttpDocsOptions? docs,
   RpcHttpStaticOptions? staticAssets,
@@ -190,8 +239,10 @@ RpcHttpApp dartOrpcBuildStoreModuleRpcApp({
   Duration? requestBodyIdleTimeout,
   RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
   Iterable<RpcHttpMiddleware> middleware = const [],
+  Iterable<RpcHttpRoute> routes = const [],
   RpcObserver? observer,
 }) => _$buildStoreModuleRpcApp(
+  overrides: overrides,
   openApi: openApi,
   docs: docs,
   staticAssets: staticAssets,
@@ -207,6 +258,7 @@ RpcHttpApp dartOrpcBuildStoreModuleRpcApp({
   requestBodyIdleTimeout: requestBodyIdleTimeout,
   serverOptions: serverOptions,
   middleware: middleware,
+  routes: routes,
   observer: observer,
 );
 
@@ -231,17 +283,20 @@ class StoreClient {
 }
 
 extension DartOrpcStoreModuleGenerated on StoreModule {
-  RpcProcedureRegistry procedureRegistry() =>
-      dartOrpcCreateStoreModuleProcedureRegistry();
-  RestRouteRegistry restRouteRegistry() =>
-      dartOrpcCreateStoreModuleRestRouteRegistry();
+  Future<RpcProcedureRegistry> procedureRegistry({
+    StoreModuleOverrides overrides = const StoreModuleOverrides(),
+  }) => dartOrpcCreateStoreModuleProcedureRegistry(overrides: overrides);
+  Future<RestRouteRegistry> restRouteRegistry({
+    StoreModuleOverrides overrides = const StoreModuleOverrides(),
+  }) => dartOrpcCreateStoreModuleRestRouteRegistry(overrides: overrides);
   ProcedureMetadataRegistry procedureMetadata() =>
       dartOrpcCreateStoreModuleProcedureMetadataRegistry();
   DtoSchemaRegistry dtoSchemaRegistry() =>
       dartOrpcCreateStoreModuleDtoSchemaRegistry();
   JsonObject openApiDocument({OpenApiDocumentOptions? options}) =>
       dartOrpcCreateStoreModuleOpenApiDocument(options: options);
-  RpcHttpApp buildRpcApp({
+  Future<RpcHttpApp> buildRpcApp({
+    StoreModuleOverrides overrides = const StoreModuleOverrides(),
     OpenApiDocumentOptions? openApi,
     RpcHttpDocsOptions? docs,
     RpcHttpStaticOptions? staticAssets,
@@ -257,8 +312,10 @@ extension DartOrpcStoreModuleGenerated on StoreModule {
     Duration? requestBodyIdleTimeout,
     RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
     Iterable<RpcHttpMiddleware> middleware = const [],
+    Iterable<RpcHttpRoute> routes = const [],
     RpcObserver? observer,
   }) => dartOrpcBuildStoreModuleRpcApp(
+    overrides: overrides,
     openApi: openApi,
     docs: docs,
     staticAssets: staticAssets,
@@ -274,6 +331,7 @@ extension DartOrpcStoreModuleGenerated on StoreModule {
     requestBodyIdleTimeout: requestBodyIdleTimeout,
     serverOptions: serverOptions,
     middleware: middleware,
+    routes: routes,
     observer: observer,
   );
   StoreClient createClient({required RpcClientTransports transports}) =>

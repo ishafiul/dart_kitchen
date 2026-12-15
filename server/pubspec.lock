@@ -121,6 +121,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.2"
+  clock:
+    dependency: transitive
+    description:
+      name: clock
+      sha256: e51d50bca3217c9a9fa2b41a30e4a38971133f5f9ec7a3d57bae095007f1d28e
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.3"
   code_assets:
     dependency: transitive
     description:
@@ -161,94 +169,110 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  dart_jsonwebtoken:
+    dependency: transitive
+    description:
+      name: dart_jsonwebtoken
+      sha256: ad84e60181696513d04d5f2078e0bbc20365b911f46f647797317414bdc88fbe
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.4.1"
   dart_orpc:
     dependency: "direct main"
     description:
       name: dart_orpc
-      sha256: "3e9bfdac88d8cdac60955ed2b05ff2f4138c7b21129a1a4694a3801eda0a5bde"
+      sha256: abaf0c31cd9c905ffc462ee9add65b34bb463e8484992af0e268a41f91b1f740
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.20"
+    version: "0.1.0-dev.21"
   dart_orpc_annotations:
     dependency: transitive
     description:
       name: dart_orpc_annotations
-      sha256: d0e8003feef98f6c963c38a7503af5eed500b43deb91a53d43a838a19553ac5e
+      sha256: d78ee5a5f4e4b58282c625ae030f1c05812b6bb925f32ecf48afb1ab89221de4
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.6"
+    version: "0.1.0-dev.7"
+  dart_orpc_auth:
+    dependency: transitive
+    description:
+      name: dart_orpc_auth
+      sha256: af43296769a22a261e98360417e92c5e018883989f0162a9165b239f7dba84ed
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0-dev.2"
   dart_orpc_client:
     dependency: transitive
     description:
       name: dart_orpc_client
-      sha256: "8229b02602dc6fcdf912d694ee3ee6d354c5e37604b2bd7d46abba18ba24b5ce"
+      sha256: "227e14645b3901ab2e1bb0b29a44bb017053a2300a2474183cab94bc92d0708b"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.12"
+    version: "0.1.0-dev.13"
   dart_orpc_contract:
     dependency: transitive
     description:
       name: dart_orpc_contract
-      sha256: aff0c5fe9e6a0e5badde2bb34e1c1a48051a2b28c0a026f0f236a30aea870738
+      sha256: dfb914f8185b53cf2fc718b72da040e367cda89e667fb9c1f6cb07abff2fe40b
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.2"
+    version: "0.1.0-dev.3"
   dart_orpc_core:
     dependency: transitive
     description:
       name: dart_orpc_core
-      sha256: "67c8242a61c7b6f15e8cbb7e1efece2b59bac932850aa1d6dd65b342ce42e720"
+      sha256: "241de6086e7a3681cf8a330f47807acf077cbc23bd8e3facdcf0e5da346fd15a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.11"
+    version: "0.1.0-dev.12"
   dart_orpc_generator:
     dependency: "direct dev"
     description:
       name: dart_orpc_generator
-      sha256: e51a9b231e44912d986e38f32fafe14d23a48f71db6237a0dd11ad6ac10b8bdf
+      sha256: "2e27f37f8fa07d59c1437249df1dc75c54fde934ca58651eff0460c5298e9e15"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.16"
+    version: "0.1.0-dev.17"
   dart_orpc_http:
     dependency: transitive
     description:
       name: dart_orpc_http
-      sha256: "92962048404479f5f1419267117148dd4e17e11095cd233c4e2ad9b2851f2629"
+      sha256: fda5ae9cfd7af6492aea701ecb3f8db824b2d92c61dc37b9f056c80ae894d186
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.19"
+    version: "0.1.0-dev.20"
   dart_orpc_logger:
     dependency: transitive
     description:
       name: dart_orpc_logger
-      sha256: "53da47fb28a37607986b525c6aebfcfe301f8a68528f271b40979a5a31f78366"
+      sha256: fd1287a4d4de32c5f0309367a1dc67e52ff4df47d475b661f57ad0266c7ebdde
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.9"
+    version: "0.1.0-dev.10"
   dart_orpc_luthor:
     dependency: transitive
     description:
       name: dart_orpc_luthor
-      sha256: c3d44c30d73341a29864c3a904156262dda158d10fc3fe44bccd6311ab6fe114
+      sha256: "0889fe803ce9a4df3a890fad69f138c30b0e7822c0760e76f2eb8badb99357bb"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.11"
+    version: "0.1.0-dev.12"
   dart_orpc_openapi:
     dependency: transitive
     description:
       name: dart_orpc_openapi
-      sha256: "94032e5255086be62719c34ddad58791c6b03c1c65bc3e9bdda15a284aa29b98"
+      sha256: "87df55282fb0ee6e23307ed5b77278c9fb546593551b70bbe0fa75aa5dc08f55"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.12"
+    version: "0.1.0-dev.13"
   dart_orpc_websocket:
     dependency: transitive
     description:
       name: dart_orpc_websocket
-      sha256: "2fe7f095ca481f52003287d53f7e987b9e1b61b75b4754363f385ee6b63d690a"
+      sha256: "7df3e137989ef078f31079d2b5a485e1f0c4885dd447cebaeb454f04de42e5da"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.20"
+    version: "0.1.0-dev.21"
   dart_style:
     dependency: transitive
     description:
@@ -466,6 +490,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  pointycastle:
+    dependency: transitive
+    description:
+      name: pointycastle
+      sha256: "92aa3841d083cc4b0f4709b5c74fd6409a3e6ba833ffc7dc6a8fee096366acf5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.0.0"
   pool:
     dependency: transitive
     description:

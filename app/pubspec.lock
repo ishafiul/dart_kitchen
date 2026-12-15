@@ -60,42 +60,42 @@ packages:
     dependency: transitive
     description:
       name: dart_orpc_annotations
-      sha256: d0e8003feef98f6c963c38a7503af5eed500b43deb91a53d43a838a19553ac5e
+      sha256: d78ee5a5f4e4b58282c625ae030f1c05812b6bb925f32ecf48afb1ab89221de4
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.6"
+    version: "0.1.0-dev.7"
   dart_orpc_client:
     dependency: transitive
     description:
       name: dart_orpc_client
-      sha256: "8229b02602dc6fcdf912d694ee3ee6d354c5e37604b2bd7d46abba18ba24b5ce"
+      sha256: "227e14645b3901ab2e1bb0b29a44bb017053a2300a2474183cab94bc92d0708b"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.12"
+    version: "0.1.0-dev.13"
   dart_orpc_contract:
     dependency: transitive
     description:
       name: dart_orpc_contract
-      sha256: aff0c5fe9e6a0e5badde2bb34e1c1a48051a2b28c0a026f0f236a30aea870738
+      sha256: dfb914f8185b53cf2fc718b72da040e367cda89e667fb9c1f6cb07abff2fe40b
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.2"
+    version: "0.1.0-dev.3"
   dart_orpc_core:
     dependency: transitive
     description:
       name: dart_orpc_core
-      sha256: "67c8242a61c7b6f15e8cbb7e1efece2b59bac932850aa1d6dd65b342ce42e720"
+      sha256: "241de6086e7a3681cf8a330f47807acf077cbc23bd8e3facdcf0e5da346fd15a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.11"
+    version: "0.1.0-dev.12"
   dart_orpc_luthor:
     dependency: transitive
     description:
       name: dart_orpc_luthor
-      sha256: c3d44c30d73341a29864c3a904156262dda158d10fc3fe44bccd6311ab6fe114
+      sha256: "0889fe803ce9a4df3a890fad69f138c30b0e7822c0760e76f2eb8badb99357bb"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.11"
+    version: "0.1.0-dev.12"
   fake_async:
     dependency: transitive
     description:
@@ -144,10 +144,10 @@ packages:
     dependency: "direct main"
     description:
       name: go_router
-      sha256: b86ef3b76bdc2d22b8080d8e09218d22f636150b55eacf45dd203a94113b190a
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
       url: "https://pub.dev"
     source: hosted
-    version: "18.2.0"
+    version: "18.2.1"
   http:
     dependency: "direct main"
     description:
@@ -256,10 +256,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -341,10 +341,10 @@ packages:
     dependency: transitive
     description:
       name: vector_math
-      sha256: "92b9910f66ed1057fd4da7b040ae7c74cafacf885bdc81be496928d5049b032d"
+      sha256: fa49e1674cb84acb900141714e6c6e1f9ae099827c24d141430ff6819db4e1bc
       url: "https://pub.dev"
     source: hosted
-    version: "2.4.3"
+    version: "2.4.4"
   vm_service:
     dependency: transitive
     description:

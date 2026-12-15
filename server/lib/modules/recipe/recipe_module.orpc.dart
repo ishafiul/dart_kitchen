@@ -19,13 +19,34 @@ import 'package:dart_kitchen/store/kitchen_store.dart';
 import 'package:dart_kitchen/store/store_module.orpc.dart';
 import 'package:dart_orpc/dart_orpc.dart';
 
+/// Replacements for the providers of an app built from
+/// [RecipeModule], for tests.
+///
+/// Each field that is set replaces that provider for everything
+/// that depends on it. The app does not build, initialize or
+/// dispose a replacement: whoever passes it owns it.
+final class RecipeModuleOverrides {
+  const RecipeModuleOverrides({
+    this.kitchenStore,
+    this.activityHub,
+    this.recipeService,
+  });
+
+  final KitchenStore? kitchenStore;
+  final ActivityHub? activityHub;
+  final RecipeService? recipeService;
+}
+
 class _$RecipeModuleContainer {
-  _$RecipeModuleContainer({
+  _$RecipeModuleContainer(
+    this._scope, {
     required this.kitchenStore,
     required this.activityHub,
     required this.recipeService,
     required this.recipeController,
   });
+
+  final RpcProviderScope _scope;
 
   final KitchenStore kitchenStore;
 
@@ -35,29 +56,28 @@ class _$RecipeModuleContainer {
 
   final RecipeController recipeController;
 
-  Future<void> dispose() => disposeRpcProviders([
-    recipeController,
-    recipeService,
-    activityHub,
-    kitchenStore,
-  ]);
+  /// Disposes what the container built, in reverse build order.
+  Future<void> dispose() => _scope.dispose();
 }
 
-_$RecipeModuleContainer _$createRecipeModuleContainer() {
-  final kitchenStore = KitchenStore();
-  final activityHub = ActivityHub();
-
-  final recipeService = RecipeService(kitchenStore, activityHub);
-
-  final recipeController = RecipeController(recipeService);
-
+Future<_$RecipeModuleContainer> _$createRecipeModuleContainer({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) => RpcProviderScope.build((scope) async {
+  final kitchenStore =
+      overrides.kitchenStore ?? await scope.own(KitchenStore());
+  final activityHub = overrides.activityHub ?? await scope.own(ActivityHub());
+  final recipeService =
+      overrides.recipeService ??
+      await scope.own(RecipeService(kitchenStore, activityHub));
+  final recipeController = await scope.own(RecipeController(recipeService));
   return _$RecipeModuleContainer(
+    scope,
     kitchenStore: kitchenStore,
     activityHub: activityHub,
     recipeService: recipeService,
     recipeController: recipeController,
   );
-}
+});
 
 RpcProcedureRegistry _$createRecipeModuleProcedureRegistryFromContainer(
   _$RecipeModuleContainer container,
@@ -139,25 +159,46 @@ RpcProcedureRegistry _$createRecipeModuleProcedureRegistryFromContainer(
   ]);
 }
 
-RpcProcedureRegistry _$createRecipeModuleProcedureRegistry() =>
-    _$createRecipeModuleProcedureRegistryFromContainer(
-      _$createRecipeModuleContainer(),
-    );
+/// Builds the providers and returns the procedures; nothing disposes
+/// the providers. Use `buildRpcApp`, whose `close` does, to manage them.
+Future<RpcProcedureRegistry> _$createRecipeModuleProcedureRegistry({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) async => _$createRecipeModuleProcedureRegistryFromContainer(
+  await _$createRecipeModuleContainer(overrides: overrides),
+);
 
-RpcProcedureRegistry dartOrpcCreateRecipeModuleProcedureRegistry() =>
-    _$createRecipeModuleProcedureRegistry();
+Future<RpcProcedureRegistry> dartOrpcCreateRecipeModuleProcedureRegistry({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) => _$createRecipeModuleProcedureRegistry(overrides: overrides);
 
-({RpcProcedureRegistry procedures, RestRouteRegistry restRoutes})
-_$createRecipeModuleRuntime() {
-  final container = _$createRecipeModuleContainer();
+Future<
+  ({
+    RpcProcedureRegistry procedures,
+    RestRouteRegistry restRoutes,
+    Future<void> Function() dispose,
+  })
+>
+_$createRecipeModuleRuntime({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) async {
+  final container = await _$createRecipeModuleContainer(overrides: overrides);
   return (
     procedures: _$createRecipeModuleProcedureRegistryFromContainer(container),
     restRoutes: _$createRecipeModuleRestRouteRegistryFromContainer(container),
+    dispose: container.dispose,
   );
 }
 
-({RpcProcedureRegistry procedures, RestRouteRegistry restRoutes})
-dartOrpcCreateRecipeModuleRuntime() => _$createRecipeModuleRuntime();
+Future<
+  ({
+    RpcProcedureRegistry procedures,
+    RestRouteRegistry restRoutes,
+    Future<void> Function() dispose,
+  })
+>
+dartOrpcCreateRecipeModuleRuntime({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) => _$createRecipeModuleRuntime(overrides: overrides);
 
 RestRouteRegistry _$createRecipeModuleRestRouteRegistryFromContainer(
   _$RecipeModuleContainer container,
@@ -169,20 +210,23 @@ RestRouteRegistry _$createRecipeModuleRestRouteRegistryFromContainer(
       path: '/recipes',
       handler: (context, request, pathParameters) async {
         final rawInput = <String, Object?>{};
-        rawInput['q'] = decodeRestScalarParameter<String?>(
+        rawInput['q'] = decodeOptionalRestValue(
           rawValue: request.queryParameters['q'],
+          codec: RestValueCodec.string,
           source: 'query parameter',
           name: 'q',
           route: 'GET /recipes',
         );
-        rawInput['tag'] = decodeRestScalarParameter<String?>(
+        rawInput['tag'] = decodeOptionalRestValue(
           rawValue: request.queryParameters['tag'],
+          codec: RestValueCodec.string,
           source: 'query parameter',
           name: 'tag',
           route: 'GET /recipes',
         );
-        rawInput['sort'] = decodeRestScalarParameter<String>(
+        rawInput['sort'] = decodeRestValue(
           rawValue: request.queryParameters['sort'],
+          codec: RestValueCodec.string,
           source: 'query parameter',
           name: 'sort',
           route: 'GET /recipes',
@@ -207,8 +251,9 @@ RestRouteRegistry _$createRecipeModuleRestRouteRegistryFromContainer(
       path: '/recipes/:id',
       handler: (context, request, pathParameters) async {
         final rawInput = <String, Object?>{};
-        rawInput['id'] = decodeRestScalarParameter<String>(
+        rawInput['id'] = decodeRestValue(
           rawValue: pathParameters['id'],
+          codec: RestValueCodec.string,
           source: 'path parameter',
           name: 'id',
           route: 'GET /recipes/:id',
@@ -257,8 +302,9 @@ RestRouteRegistry _$createRecipeModuleRestRouteRegistryFromContainer(
       path: '/recipes/:id/like',
       handler: (context, request, pathParameters) async {
         final rawInput = <String, Object?>{};
-        rawInput['id'] = decodeRestScalarParameter<String>(
+        rawInput['id'] = decodeRestValue(
           rawValue: pathParameters['id'],
+          codec: RestValueCodec.string,
           source: 'path parameter',
           name: 'id',
           route: 'POST /recipes/:id/like',
@@ -281,13 +327,17 @@ RestRouteRegistry _$createRecipeModuleRestRouteRegistryFromContainer(
   ]);
 }
 
-RestRouteRegistry _$createRecipeModuleRestRouteRegistry() =>
-    _$createRecipeModuleRestRouteRegistryFromContainer(
-      _$createRecipeModuleContainer(),
-    );
+/// Builds the providers and returns the REST routes; nothing disposes
+/// the providers. Use `buildRpcApp`, whose `close` does, to manage them.
+Future<RestRouteRegistry> _$createRecipeModuleRestRouteRegistry({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) async => _$createRecipeModuleRestRouteRegistryFromContainer(
+  await _$createRecipeModuleContainer(overrides: overrides),
+);
 
-RestRouteRegistry dartOrpcCreateRecipeModuleRestRouteRegistry() =>
-    _$createRecipeModuleRestRouteRegistry();
+Future<RestRouteRegistry> dartOrpcCreateRecipeModuleRestRouteRegistry({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+}) => _$createRecipeModuleRestRouteRegistry(overrides: overrides);
 
 final ProcedureMetadataRegistry _$recipeModuleProcedureMetadata =
     ProcedureMetadataRegistry([
@@ -406,7 +456,8 @@ JsonObject dartOrpcCreateRecipeModuleOpenApiDocument({
   OpenApiDocumentOptions? options,
 }) => _$createRecipeModuleOpenApiDocument(options: options);
 
-RpcHttpApp _$buildRecipeModuleRpcApp({
+Future<RpcHttpApp> _$buildRecipeModuleRpcApp({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
   OpenApiDocumentOptions? openApi,
   RpcHttpDocsOptions? docs,
   RpcHttpStaticOptions? staticAssets,
@@ -422,13 +473,14 @@ RpcHttpApp _$buildRecipeModuleRpcApp({
   Duration? requestBodyIdleTimeout,
   RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
   Iterable<RpcHttpMiddleware> middleware = const [],
+  Iterable<RpcHttpRoute> routes = const [],
   RpcObserver? observer,
-}) {
+}) async {
   final effectiveOpenApi = openApi ?? const OpenApiDocumentOptions();
   final effectiveDocs = docs ?? const RpcHttpDocsOptions();
   final effectiveOpenApiTitle = effectiveOpenApi.title ?? 'Recipe API';
   final effectiveOpenApiPath = effectiveDocs.openApiPath;
-  final container = _$createRecipeModuleContainer();
+  final container = await _$createRecipeModuleContainer(overrides: overrides);
   final procedures = _$createRecipeModuleProcedureRegistryFromContainer(
     container,
   );
@@ -463,6 +515,7 @@ RpcHttpApp _$buildRecipeModuleRpcApp({
     requestBodyIdleTimeout: requestBodyIdleTimeout,
     serverOptions: serverOptions,
     middleware: middleware,
+    routes: routes,
     observer: observer,
     upgradeHandlers: [
       if (webSocket != null)
@@ -475,7 +528,8 @@ RpcHttpApp _$buildRecipeModuleRpcApp({
   );
 }
 
-RpcHttpApp dartOrpcBuildRecipeModuleRpcApp({
+Future<RpcHttpApp> dartOrpcBuildRecipeModuleRpcApp({
+  RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
   OpenApiDocumentOptions? openApi,
   RpcHttpDocsOptions? docs,
   RpcHttpStaticOptions? staticAssets,
@@ -491,8 +545,10 @@ RpcHttpApp dartOrpcBuildRecipeModuleRpcApp({
   Duration? requestBodyIdleTimeout,
   RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
   Iterable<RpcHttpMiddleware> middleware = const [],
+  Iterable<RpcHttpRoute> routes = const [],
   RpcObserver? observer,
 }) => _$buildRecipeModuleRpcApp(
+  overrides: overrides,
   openApi: openApi,
   docs: docs,
   staticAssets: staticAssets,
@@ -508,6 +564,7 @@ RpcHttpApp dartOrpcBuildRecipeModuleRpcApp({
   requestBodyIdleTimeout: requestBodyIdleTimeout,
   serverOptions: serverOptions,
   middleware: middleware,
+  routes: routes,
   observer: observer,
 );
 
@@ -777,17 +834,20 @@ class RecipeClient {
 }
 
 extension DartOrpcRecipeModuleGenerated on RecipeModule {
-  RpcProcedureRegistry procedureRegistry() =>
-      dartOrpcCreateRecipeModuleProcedureRegistry();
-  RestRouteRegistry restRouteRegistry() =>
-      dartOrpcCreateRecipeModuleRestRouteRegistry();
+  Future<RpcProcedureRegistry> procedureRegistry({
+    RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+  }) => dartOrpcCreateRecipeModuleProcedureRegistry(overrides: overrides);
+  Future<RestRouteRegistry> restRouteRegistry({
+    RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
+  }) => dartOrpcCreateRecipeModuleRestRouteRegistry(overrides: overrides);
   ProcedureMetadataRegistry procedureMetadata() =>
       dartOrpcCreateRecipeModuleProcedureMetadataRegistry();
   DtoSchemaRegistry dtoSchemaRegistry() =>
       dartOrpcCreateRecipeModuleDtoSchemaRegistry();
   JsonObject openApiDocument({OpenApiDocumentOptions? options}) =>
       dartOrpcCreateRecipeModuleOpenApiDocument(options: options);
-  RpcHttpApp buildRpcApp({
+  Future<RpcHttpApp> buildRpcApp({
+    RecipeModuleOverrides overrides = const RecipeModuleOverrides(),
     OpenApiDocumentOptions? openApi,
     RpcHttpDocsOptions? docs,
     RpcHttpStaticOptions? staticAssets,
@@ -803,8 +863,10 @@ extension DartOrpcRecipeModuleGenerated on RecipeModule {
     Duration? requestBodyIdleTimeout,
     RpcHttpServerOptions serverOptions = const RpcHttpServerOptions(),
     Iterable<RpcHttpMiddleware> middleware = const [],
+    Iterable<RpcHttpRoute> routes = const [],
     RpcObserver? observer,
   }) => dartOrpcBuildRecipeModuleRpcApp(
+    overrides: overrides,
     openApi: openApi,
     docs: docs,
     staticAssets: staticAssets,
@@ -820,6 +882,7 @@ extension DartOrpcRecipeModuleGenerated on RecipeModule {
     requestBodyIdleTimeout: requestBodyIdleTimeout,
     serverOptions: serverOptions,
     middleware: middleware,
+    routes: routes,
     observer: observer,
   );
   RecipeClientRoot createClient({required RpcClientTransports transports}) =>

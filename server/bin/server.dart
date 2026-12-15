@@ -14,7 +14,7 @@ Future<void> main() async {
   final socket = Platform.environment['APP_SOCKET'];
   final onDod = socket != null && socket.isNotEmpty;
 
-  final app = const AppModule().buildRpcApp(
+  final app = await const AppModule().buildRpcApp(
     openApi: const OpenApiDocumentOptions(
       title: 'Dart Kitchen API',
       description:
