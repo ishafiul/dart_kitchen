@@ -130,7 +130,10 @@ class _NewRecipePageState extends State<NewRecipePage> {
       setState(() {
         _saving = false;
         _errors = fieldErrors(error);
-        _failure = describeError(error);
+        // Each issue shows under its field; the summary just points there.
+        _failure = _errors.isEmpty
+            ? describeError(error)
+            : 'Some fields need a look: they\'re marked in red.';
       });
     }
   }
